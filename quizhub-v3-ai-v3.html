@@ -20,6 +20,7 @@ main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var
 .media-field{margin:12px 0;padding:12px;border:1px dashed #d8d5ed;border-radius:10px;background:#faf9ff}.media-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.media-preview{margin-top:9px;max-width:100%;max-height:220px;border-radius:10px;display:block}.media-preview video{width:100%;max-height:220px;background:#111}.question-media{margin:0 0 20px}.question-media img,.question-media video{display:block;width:100%;max-height:390px;object-fit:contain;border-radius:12px;background:#111}.media-help{font-size:11px;color:#777;margin-top:6px}
 .small-btn{background:#f1f0f8;color:#57566a;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
 .question-clock{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 12px;background:#f5f4ff;border-radius:10px;color:#5145c6;font-weight:800}.question-clock-track{height:7px;background:#e5e2fb;border-radius:10px;overflow:hidden;flex:1}.question-clock-track>div{height:100%;width:100%;background:var(--purple);transition:width .2s linear}.timeout-feedback{margin-top:16px;padding:14px;border-radius:11px;background:#fff6e9;border:1px solid #f5d9ae;color:#80500e}.timeout-feedback strong{display:block;margin-bottom:4px}.yt-box{position:relative;aspect-ratio:16/9;width:100%}.yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt-mask{position:absolute;left:0;right:0;top:0;height:64px;background:#171532;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-align:center;padding:0 8px}
+.yt-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none}.yt-tiles i{background:#2b2760;border:1px solid #171532;animation:tileOpen .6s ease forwards}@keyframes tileOpen{to{opacity:0;transform:scale(.6)}}
 .option:disabled{cursor:not-allowed;opacity:.75}
 .option.correct,.option.correct.selected{border:2px solid var(--green);background:#e9f8f1;padding:15px;opacity:1}.option.correct .option-key{background:var(--green);color:#fff}
 .option.incorrect,.option.incorrect.selected{border:2px solid var(--red);background:#fdecef;padding:15px;opacity:1}.option.incorrect .option-key{background:var(--red);color:#fff}
@@ -263,7 +264,7 @@ function renderQuestion(){
  if(questionIndex===0)answerMs=[];
  const q=current.questions[questionIndex],total=current.questions.length,selected=answers[questionIndex];
  const ytId=(String(q.media||'').match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/)||[])[1];
- const mediaHtml=ytId?`<div class="question-media yt-box"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&start=40&playsinline=1&rel=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="yt-mask">🎵 Nghe và đoán · bấm ▶ nếu video chưa chạy</div></div>`:q.media?`<div class="question-media">${q.mediaType==='video'?`<video controls playsinline preload="metadata" src="${esc(q.media)}"></video>`:`<img src="${esc(q.media)}" alt="Hình minh họa câu hỏi">`}</div>`:'';
+ const mediaHtml=ytId?`<div class="question-media yt-box"><iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&start=40&playsinline=1&rel=0" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="yt-tiles">${tileCover()}</div><div class="yt-mask">🎵 Nghe và đoán · bấm ▶ nếu video chưa chạy</div></div>`:q.media?`<div class="question-media">${q.mediaType==='video'?`<video controls playsinline preload="metadata" src="${esc(q.media)}"></video>`:`<img src="${esc(q.media)}" alt="Hình minh họa câu hỏi">`}</div>`:'';
  const partyBannerHtml = partyState ? `<div class="party-bar"><div>Phòng bạn bè: <span class="party-code">${esc(partyState.code)}</span> · Bạn là <strong>${esc(partyState.myName)}</strong></div><button type="button" class="btn btn-light" onclick="leavePartyRoom()">Rời phòng</button></div><div class="party-board" id="partyBoard"></div>` : (passMode ? `<div class="party-bar"><div>Đấu luân phiên: <strong>${esc(passMode.players[passMode.idx].name)}</strong> (Người ${passMode.idx+1}/${passMode.players.length})</div></div>` : '');
  $('quizArea').innerHTML=partyBannerHtml+`<div class="quiz-head"><button class="btn btn-light" onclick="showHome()">← Thoát quiz</button><div style="display:flex;gap:12px;align-items:center"><span class="timer-pill ${secondsLeft>0?'':'hidden'}">⏱ Tổng: <span id="timerValue">${formatTime(secondsLeft)}</span></span><span class="meta">${questionIndex+1} / ${total}</span></div></div><div class="progress"><div style="width:${(questionIndex+1)/total*100}%"></div></div><div class="question-panel"><div class="q-label">CÂU HỎI ${questionIndex+1}</div><div class="question-clock"><span>⏳ <span id="questionTimerValue">10</span>s</span><div class="question-clock-track"><div id="questionTimerBar"></div></div><span>THỜI GIAN ĐOÁN</span></div><h2>${esc(q.q)}</h2>${mediaHtml}<div class="options">${q.a.map((a,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><span class="option-key">${'ABCD'[i]}</span>${esc(a)}</button>`).join('')}</div><div class="timeout-feedback hidden" id="timeoutFeedback"></div></div>`;
  if(partyState) renderPartyBoard();
@@ -310,6 +311,11 @@ function showRanking(){
  questionTimerHandle=setTimeout(nextQuestion,4000);
 }
 // Hết 10 giây: khóa đáp án, tô màu đúng/sai, chờ 3 giây rồi tự chuyển câu
+// 12 ô che video, mở ngẫu nhiên từng ô từ giây thứ 1 đến giây thứ 9
+function tileCover(){
+ const order=[...Array(12).keys()].sort(()=>Math.random()-.5);
+ return order.map(n=>`<i style="animation-delay:${(1+n*8/11).toFixed(2)}s"></i>`).join('');
+}
 function revealAnswer(){
  questionLocked=true;
  const q=current.questions[questionIndex],picked=answers[questionIndex];
@@ -319,7 +325,7 @@ function revealAnswer(){
   else if(i===picked)btn.classList.add('incorrect');
  });
  const verdict=picked===q.correct?'✅ Chính xác!':picked===null?'⏰ Hết giờ!':'❌ Chưa đúng!';
- document.querySelector('.yt-mask')?.remove();
+ document.querySelector('.yt-mask')?.remove();document.querySelector('.yt-tiles')?.remove();
  const box=$('timeoutFeedback');box.classList.remove('hidden');
  box.innerHTML=`<strong>${verdict} Đáp án đúng: ${'ABCD'[q.correct]}. ${esc(q.a[q.correct])}</strong>${q.explanation?`<div>${esc(q.explanation)}</div>`:''}<div class="meta">+${pointsFor(questionIndex)} điểm · ${questionIndex===current.questions.length-1?'Kết quả chung cuộc':'Bảng xếp hạng'} hiện sau 3 giây...</div>`;
  if(partyState)syncPartyProgress(false);
