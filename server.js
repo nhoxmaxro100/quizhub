@@ -52,6 +52,8 @@ server.on('upgrade', (req, socket) => {
       }
     }
   });
+  const ping = setInterval(() => { if (socket.writable) socket.write(frame(9, Buffer.alloc(0))); }, 25000);
+  socket.on('close', () => clearInterval(ping));
   socket.on('error', () => {});
   socket.on('close', () => {
     const set = rooms.get(room);
