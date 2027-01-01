@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizHub — Learn, Play, Challenge</title>
+<style>
+:root{--ink:#191a2b;--muted:#77798b;--line:#e9e9f1;--purple:#6257e8;--purple2:#eeeaff;--bg:#f7f7fb;--white:#fff;--green:#159b69;--red:#dc4d62}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}.sidebar{background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:11px;padding:0 9px;font-size:20px;font-weight:850;letter-spacing:-.6px}.logo{width:37px;height:37px;border-radius:12px;background:var(--purple);color:white;display:grid;place-items:center;font-size:20px}.nav-title{font-size:11px;color:#a0a1ae;font-weight:800;letter-spacing:1.1px;padding:0 12px;margin-bottom:7px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#686a7c;text-align:left;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:var(--purple2);color:var(--purple);font-weight:700}.side-note{margin-top:auto;background:#f6f4ff;border-radius:15px;padding:16px;color:#5146b6;font-size:13px}.side-note strong{display:block;font-size:15px;margin-bottom:4px}
+main{min-width:0}.topbar{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5.2%;position:sticky;top:0;z-index:5}.crumb{color:var(--muted);font-size:13px}.top-actions{display:flex;align-items:center;gap:12px}.avatar{width:36px;height:36px;border-radius:50%;background:#f1eaff;color:#6555d9;display:grid;place-items:center;font-weight:800}.btn{padding:10px 16px;border-radius:10px;font-weight:700;transition:.15s}.btn-primary{background:var(--purple);color:white;box-shadow:0 5px 14px #6257e82b}.btn-primary:hover{background:#5045d2;transform:translateY(-1px)}.btn-light{background:#f1f0f8;color:#4e4e60}.content{max-width:1250px;margin:auto;padding:37px 5.2% 70px}.hero{background:linear-gradient(115deg,#24214b,#5144b9 62%,#8175f0);border-radius:22px;color:#fff;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:20px;overflow:hidden;position:relative}.hero:after{content:"✦";font-size:190px;line-height:1;position:absolute;right:8%;top:-28px;color:#ffffff13}.hero-copy{position:relative;z-index:1;max-width:570px}.eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#c8c2ff}.hero h1{font-size:35px;line-height:1.18;margin:10px 0}.hero p{color:#e1defe;margin:0 0 22px}.hero .btn{background:#fff;color:#5145c6}.hero-art{font-size:92px;z-index:1;margin-right:8%;filter:drop-shadow(0 12px 10px #17133c55)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:24px 0 34px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 19px;display:flex;align-items:center;gap:13px}.stat-icon{width:39px;height:39px;border-radius:12px;background:#f0edff;color:var(--purple);display:grid;place-items:center;font-size:18px}.stat strong{display:block;font-size:20px}.stat span{font-size:12px;color:var(--muted)}.section-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:16px}.section-head h2{font-size:21px;margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.search-row{display:flex;gap:10px;margin-bottom:17px}.search{flex:1;position:relative}.search input{width:100%;padding:12px 15px 12px 40px;border:1px solid var(--line);background:#fff;border-radius:10px;outline:none}.search input:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:#9289f0;box-shadow:0 0 0 3px #6257e817}.search span{position:absolute;left:14px;top:9px;color:#999}.filter{padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:10px;color:#55566a}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.quiz-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;transition:.18s;display:flex;flex-direction:column;min-height:205px}.quiz-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #28244b0c}.card-top{display:flex;align-items:center;justify-content:space-between}.subject-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:21px}.tag{font-size:11px;background:#f3f2f8;color:#77778a;padding:5px 9px;border-radius:20px}.quiz-card h3{font-size:16px;margin:15px 0 4px}.quiz-card p{font-size:12px;color:var(--muted);margin:0}.card-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:19px}.meta{font-size:12px;color:var(--muted)}.play{background:var(--purple2);color:var(--purple);padding:8px 13px;border-radius:8px;font-weight:750;font-size:12px}.play:hover{background:var(--purple);color:#fff}.empty{grid-column:1/-1;text-align:center;padding:45px 20px;color:var(--muted);background:#fff;border:1px dashed #dcdbe8;border-radius:15px}
+.modal-backdrop{position:fixed;inset:0;background:#17162c88;z-index:20;display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.show{display:flex}.modal{background:#fff;width:min(680px,100%);max-height:90vh;overflow:auto;border-radius:18px;padding:25px;box-shadow:0 25px 80px #0003}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:21px}.close{background:#f1f0f6;border-radius:9px;width:34px;height:34px;font-size:20px;color:#666}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:750;color:#55566a}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px 12px;outline:none;background:#fff}.field textarea{min-height:65px;resize:vertical}.question-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin:15px 0;background:#fcfcfe}.question-title{font-weight:750;margin-bottom:8px}.answers-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.answer-input{display:flex;align-items:center;gap:8px}.answer-input input[type=text]{min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px}.answer-input input[type=radio]{accent-color:var(--purple)}.modal-actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.quiz-screen{max-width:800px;margin:0 auto}.quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.progress{height:7px;background:#e9e8f1;border-radius:10px;overflow:hidden;margin-bottom:27px}.progress>div{height:100%;background:var(--purple);transition:.2s}.question-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:32px}.question-panel h2{font-size:25px;margin:7px 0 25px}.q-label{font-size:12px;color:var(--purple);font-weight:800}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.option{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;display:flex;align-items:center;gap:12px;color:var(--ink)}.option:hover{border-color:var(--purple);background:#faf9ff}.option.selected{border:2px solid var(--purple);background:#f5f3ff;padding:15px}.option-key{width:29px;height:29px;flex:none;border-radius:8px;background:#f0eff5;display:grid;place-items:center;font-weight:800;color:#777}.quiz-nav{display:flex;justify-content:space-between;margin-top:23px}.result{text-align:center;padding:30px}.score-circle{width:130px;height:130px;border-radius:50%;background:#f0edff;color:var(--purple);display:grid;place-items:center;margin:20px auto;font-size:32px;font-weight:850}.result h2{font-size:26px;margin:8px}.result p{color:var(--muted)}.hidden{display:none!important}
+.timer-pill{background:#fff3e2;color:#a65c00;padding:7px 12px;border-radius:20px;font-weight:800;font-size:12px}
+.review-list{display:grid;gap:10px;text-align:left;margin:22px 0}
+.review-item{border:1px solid var(--line);border-radius:11px;padding:13px}
+.review-item strong{display:block;margin-bottom:6px}
+.review-item .right{color:var(--green);font-size:13px}
+.review-item .wrong{color:var(--red);font-size:13px}
+.media-field{margin:12px 0;padding:12px;border:1px dashed #d8d5ed;border-radius:10px;background:#faf9ff}.media-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.media-preview{margin-top:9px;max-width:100%;max-height:220px;border-radius:10px;display:block}.media-preview video{width:100%;max-height:220px;background:#111}.question-media{margin:0 0 20px}.question-media img,.question-media video{display:block;width:100%;max-height:390px;object-fit:contain;border-radius:12px;background:#111}.media-help{font-size:11px;color:#777;margin-top:6px}
+.small-btn{background:#f1f0f8;color:#57566a;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700}
+.question-clock{display:flex;align-items:center;gap:10px;margin:0 0 18px;padding:10px 12px;background:#f5f4ff;border-radius:10px;color:#5145c6;font-weight:800}.question-clock-track{height:7px;background:#e5e2fb;border-radius:10px;overflow:hidden;flex:1}.question-clock-track>div{height:100%;width:100%;background:var(--purple);transition:width .2s linear}.timeout-feedback{margin-top:16px;padding:14px;border-radius:11px;background:#fff6e9;border:1px solid #f5d9ae;color:#80500e}.timeout-feedback strong{display:block;margin-bottom:4px}.yt-box{position:relative;aspect-ratio:16/9;width:100%}.yt-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.yt-mask{position:absolute;left:0;right:0;top:0;height:64px;background:#171532;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-align:center;padding:0 8px}
+.yt-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr);pointer-events:none}.yt-tiles i{background:#2b2760;border:1px solid #171532;animation:tileOpen .6s ease forwards}@keyframes tileOpen{to{opacity:0;transform:scale(.6)}}
+/* Màn chơi kiểu game show */
+.game{position:fixed;inset:0;z-index:1000;overflow:auto;background:radial-gradient(circle at top,#3b3478,#1d1940 70%);color:#fff;display:flex;flex-direction:column}
+.game-top{display:flex;align-items:center;gap:14px;padding:10px 18px;background:#6258e8;font-weight:800;flex-wrap:wrap}.game-top .grow{flex:1;min-width:120px}.game-top button{background:#ffffff26;color:#fff;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+.game-main{flex:1;display:grid;grid-template-columns:minmax(260px,2fr) 3fr;gap:28px;align-items:center;width:100%;max-width:1200px;margin:0 auto;padding:22px}.game-main.nomedia{grid-template-columns:minmax(260px,620px);justify-content:center}
+.game .question-panel{grid-column:1/-1;width:100%;max-width:620px;justify-self:center;color:var(--ink,#1d1b2e);background:#fff}
+.game-q h2{text-align:center;font-size:clamp(20px,2.4vw,30px);margin:0 0 18px;color:#fff}
+.game .options{display:grid;grid-template-columns:1fr;gap:11px;margin:0}
+.game .option,.game .option:disabled{border-radius:999px;border:3px solid #15122e;justify-content:center;text-align:center;font-weight:800;color:#15122e;opacity:1;padding:13px 18px;box-shadow:0 4px 0 #15122e}.game .option-key{display:none}
+.game .option:nth-child(1){background:#a9f5da}.game .option:nth-child(2){background:#cdec85}.game .option:nth-child(3){background:#ffc978}.game .option:nth-child(4){background:#ffa8a4}
+.game .option.selected{border-color:#fff;box-shadow:0 0 0 4px #8b82ff}
+.game .option:disabled:not(.correct):not(.incorrect){opacity:.35}
+.game .option.correct{background:#1fbf75!important;color:#fff;border:3px solid #fff;padding:13px 18px}.game .option.incorrect{background:#e5484d!important;color:#fff;border:3px solid #fff;padding:13px 18px}
+.game-bar{position:relative;height:20px;border-radius:99px;background:#15122e;overflow:hidden;margin-top:20px}.game-bar div{height:100%;width:100%;background:repeating-linear-gradient(120deg,#cdec85 0 22px,#ffc978 22px 44px,#ffa8a4 44px 66px,#a9f5da 66px 88px)}.game-bar span{position:absolute;right:12px;top:1px;font-size:13px;font-weight:900;text-shadow:0 1px 3px #000}
+.game .question-media{margin:0;width:100%;border:3px solid #15122e;border-radius:16px;overflow:hidden;background:#15122e}.tile-box{position:relative}.gp i{position:relative}.gp em{position:absolute;right:-8px;top:-6px;width:24px;height:24px;border-radius:50%;background:#1fbf75;color:#fff;border:2px solid #fff;display:grid;place-items:center;font:800 12px/1 sans-serif}.pick-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px;min-height:30px}.pick-list span{background:#ffffff1f;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;animation:pickIn .3s ease}@keyframes pickIn{from{opacity:0;transform:translateY(8px)}}.vol{display:flex;align-items:center;gap:6px}.vol input{width:100px;accent-color:#fff}.game .question-media img,.game .question-media video{display:block;width:100%;max-height:60vh;object-fit:contain}
+.game .timeout-feedback{margin-top:14px}
+.game-players{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;padding:8px 12px 18px}.gp{text-align:center;min-width:74px;font-weight:800}.gp i{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 4px;border-radius:50%;border:3px solid #15122e;font-style:normal;font-size:24px;color:#15122e}.gp.me i{border-color:#fff}.gp span{display:block;font-size:13px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gp b{font-size:15px}
+@media(max-width:760px){.game-main{grid-template-columns:1fr;gap:14px;padding:14px}.game-media{order:-1}.gp i{width:40px;height:40px;font-size:17px}}
+.option:disabled{cursor:not-allowed;opacity:.75}
+.option.correct,.option.correct.selected{border:2px solid var(--green);background:#e9f8f1;padding:15px;opacity:1}.option.correct .option-key{background:var(--green);color:#fff}
+.option.incorrect,.option.incorrect.selected{border:2px solid var(--red);background:#fdecef;padding:15px;opacity:1}.option.incorrect .option-key{background:var(--red);color:#fff}
+.top-actions{gap:8px}.top-actions .btn{white-space:nowrap}.meta{line-height:1.5}
+.notice-warn{background:#fff8eb;border:1px solid #f2d59b;color:#7d5307;padding:10px 12px;border-radius:10px;font-size:12px;margin:10px 0}
+
+.room-btn{background:#eef9f4;color:#117a52;padding:8px 12px;border-radius:8px;font-weight:750;font-size:12px}
+.room-btn:hover{background:var(--green);color:#fff}
+.party-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.party-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--purple2);color:var(--purple);padding:4px 10px;border-radius:8px;font-weight:800;letter-spacing:1px}
+.party-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 18px}
+.party-player{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;align-items:center}
+.party-player.me{border-color:var(--purple);background:#faf9ff}
+.party-player strong{display:block;font-size:14px}
+.party-player span{font-size:12px;color:var(--muted)}
+.rank-list{display:grid;gap:8px;margin:18px 0}.rank-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:11px 14px}.rank-row.me{border:2px solid var(--purple);background:#f5f3ff}.rank-row .pos{width:30px;font-weight:850}.rank-row .who{flex:1;font-weight:700;overflow-wrap:anywhere}.rank-row .gain{font-size:12px;color:var(--green);font-weight:800}
+.party-score{font-weight:850;color:var(--purple);font-size:16px}
+.party-tabs{display:flex;gap:8px;margin-bottom:14px}
+.party-tab{background:#f1f0f8;color:#4e4e60;padding:8px 14px;border-radius:9px;font-weight:700;font-size:13px}
+.party-tab.active{background:var(--purple);color:#fff}
+
+
+.lobby-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center}
+.lobby-code-box{display:inline-flex;align-items:center;gap:12px;background:var(--purple2);color:var(--purple);padding:12px 24px;border-radius:14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:32px;font-weight:900;letter-spacing:4px;margin:14px 0}
+.lobby-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:20px 0;text-align:left}
+.lobby-player{background:#faf9ff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.lobby-player.host{border-color:var(--purple);background:#f3f0ff}
+.lobby-avatar{width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.lobby-player-info strong{display:block;font-size:14px}
+.lobby-player-info span{font-size:11px;color:var(--muted)}
+.lobby-pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:6px;animation:lpulse 1.4s infinite}
+@keyframes lpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">✦</div> QuizHub</div>
+  <div><div class="nav-title">MENU</div><nav class="nav">
+    <button class="active" data-view="home">⌂ &nbsp; Khám phá</button>
+    <button data-view="my">▤ &nbsp; Quiz của tôi</button>
+    <button id="navCreate">＋ &nbsp; Tạo Quiz</button>
+  </nav></div>
+  <div><div class="nav-title">CÁ NHÂN</div><nav class="nav">
+    <button data-view="home">◷ &nbsp; Hoạt động gần đây</button>
+  </nav></div>
+  <div class="side-note"><strong>✨ Học theo cách của bạn</strong>Tạo quiz riêng hoặc sinh câu hỏi bằng AI.</div>
+</aside>
+<main>
+<header class="topbar"><div class="crumb">Không gian học tập / <strong id="crumbName">Khám phá</strong></div><div class="top-actions"><button class="btn btn-light" id="partyOpen" onclick="openPartyModal()">👥 Chơi cùng bạn bè</button><button class="btn btn-light" id="aiOpen">✦ AI tạo quiz</button><button class="btn btn-primary" id="topCreate">＋ Tạo Quiz</button><button class="btn btn-light" id="accountBtn">Đăng nhập</button><div class="avatar" id="avatar">Q</div></div></header>
+<div class="content" id="homeView">
+  <section class="hero"><div class="hero-copy"><div class="eyebrow">CHÀO MỪNG ĐẾN VỚI QUIZHUB</div><h1>Kiến thức trong tầm tay. ✨</h1><p>Khám phá những bài quiz thú vị hoặc dùng AI tạo bộ câu hỏi trong vài giây.</p><button class="btn" id="heroCreate">＋ Tạo bài quiz đầu tiên</button></div><div class="hero-art">🧠</div></section>
+  <section class="stats">
+    <div class="stat"><div class="stat-icon">▤</div><div><strong id="totalQuizzes">3</strong><span>Bài quiz khả dụng</span></div></div>
+    <div class="stat"><div class="stat-icon">✎</div><div><strong id="myCount">0</strong><span>Quiz do bạn tạo</span></div></div>
+    <div class="stat"><div class="stat-icon">✓</div><div><strong id="playedCount">0</strong><span>Lượt hoàn thành</span></div></div>
+  </section>
+  <div class="section-head"><div><h2 id="listHeading">Khám phá quiz</h2><p>Chọn một chủ đề và bắt đầu thử thách.</p></div></div>
+  <div class="search-row"><div class="search"><span>⌕</span><input id="searchInput" placeholder="Tìm kiếm bài quiz..."></div><select class="filter" id="categoryFilter"><option value="all">Tất cả chủ đề</option><option>Kiến thức</option><option>Toán học</option><option>Khoa học</option><option>Lịch sử</option><option>Khác</option></select></div>
+  <div class="cards" id="quizCards"></div>
+</div>
+<div class="content hidden" id="playView"><div class="quiz-screen" id="quizArea"></div></div>
+</main>
+</div>
+
+<div class="modal-backdrop" id="createModal"><div class="modal">
+  <div class="modal-head"><h2>✨ Tạo bài Quiz mới</h2><button class="close" id="closeModal">×</button></div>
+  <div class="field"><label>Tên bài quiz</label><input id="quizTitle" placeholder="Ví dụ: Khám phá vũ trụ"></div>
+  <div class="field"><label>Mô tả ngắn</label><textarea id="quizDesc" placeholder="Bài quiz này nói về điều gì?"></textarea></div>
+  <div class="field"><label>Thời gian làm bài (phút, 0 = không giới hạn)</label><input id="quizDuration" type="number" min="0" max="180" value="0"></div>
+  <div class="field"><label>Chủ đề</label><select id="quizCategory"><option>Kiến thức</option><option>Toán học</option><option>Khoa học</option><option>Lịch sử</option><option>Khác</option></select></div>
+  <div class="field"><label><input type="checkbox" id="requireMedia" checked style="width:auto;margin-right:6px">Bắt buộc có hình ảnh/video cho mỗi câu hỏi khi lưu</label></div>
+  <div id="questionBuilder"></div>
+  <div class="modal-actions"><button class="btn btn-light" id="addQuestion">＋ Thêm câu hỏi</button><button class="btn btn-primary" id="saveQuiz">Lưu bài quiz</button></div>
+</div></div>
+
+<div class="modal-backdrop" id="accountModal"><div class="modal"><div class="modal-head"><h2>👤 Tài khoản QuizHub</h2><button class="close" onclick="closeModalById('accountModal')">×</button></div><p class="meta">Lưu hồ sơ trên thiết bị này.</p><div class="field"><label>Tên hiển thị</label><input id="profileName" placeholder="Tên của bạn"></div><div class="field"><label>Email (tùy chọn)</label><input id="profileEmail" type="email" placeholder="you@example.com"></div><button class="btn btn-primary" id="saveProfile">Lưu hồ sơ</button><button class="btn btn-light" id="logoutBtn">Đăng xuất</button></div></div>
+
+<div class="modal-backdrop" id="aiModal"><div class="modal">
+  <div class="modal-head"><h2>✦ AI tạo câu hỏi</h2><button class="close" onclick="closeModalById('aiModal')">×</button></div>
+  <div class="field"><label>Chế độ tạo AI</label>
+    <select id="aiMode">
+      <option value="local" selected>Tạo nhanh cục bộ (không cần API key / offline)</option>
+      <option value="gemini">Gemini API trực tiếp (chỉ dùng thử nghiệm cá nhân)</option>
+      <option value="backend">Backend Endpoint (khuyên dùng cho production)</option>
+    </select>
+  </div>
+  <div class="field"><label>Chủ đề</label><input id="aiTopic" placeholder="Ví dụ: Lịch sử Việt Nam thời Lý – Trần"></div>
+  <div class="media-row">
+    <div class="field"><label>Số câu hỏi</label><input id="aiCount" type="number" min="1" max="20" value="5"></div>
+    <div class="field"><label>Độ khó</label><select id="aiLevel"><option>Cơ bản</option><option selected>Trung bình</option><option>Nâng cao</option></select></div>
+  </div>
+  <div class="field" id="geminiKeyField" style="display:none">
+    <label>Gemini API Key (lưu tạm trên trình duyệt)</label>
+    <input id="aiGeminiKey" type="password" placeholder="AIza...">
+    <div class="notice-warn">Cảnh báo: Không nhúng API key thật vào file HTML công khai. Với sản phẩm thật, hãy dùng Backend Endpoint.</div>
+  </div>
+  <div class="field" id="backendUrlField" style="display:none">
+    <label>AI backend URL</label>
+    <input id="aiEndpoint" placeholder="https://your-domain.com/api/generate-quiz">
+  </div>
+  <p class="meta" id="aiStatus">Sẵn sàng tạo quiz bằng AI.</p>
+  <div class="modal-actions">
+    <button class="btn btn-light" onclick="closeModalById('aiModal')">Đóng</button>
+    <button class="btn btn-primary" id="generateAI">Tạo bằng AI</button>
+  </div>
+</div></div>
+
+
+<div class="modal-backdrop" id="partyModal"><div class="modal">
+  <div class="modal-head"><h2>👥 Chơi cùng bạn bè</h2><button class="close" onclick="closeModalById('partyModal')">×</button></div>
+  <div class="party-tabs">
+    <button type="button" class="party-tab active" id="tabHostParty" onclick="switchPartyTab('host')">Tạo phòng</button>
+    <button type="button" class="party-tab" id="tabJoinParty" onclick="switchPartyTab('join')">Vào phòng bằng mã</button>
+    <button type="button" class="party-tab" id="tabLocalPass" onclick="switchPartyTab('pass')">Chơi luân phiên 1 máy</button>
+  </div>
+  <div id="partyHostPane">
+    <div class="field"><label>Tên của bạn</label><input id="hostName" placeholder="Ví dụ: Minh"></div>
+    <div class="field"><label>Chọn bài quiz</label><select id="hostQuizSelect"></select></div>
+    <div class="field"><label>Link Realtime Relay (tùy chọn — để trống sẽ dùng BroadcastChannel cùng trình duyệt/máy)</label><input id="partyRelayUrl" placeholder="wss://your-relay.example/ws hoặc để trống"></div>
+    <p class="meta">Tạo phòng sẽ nhúng dữ liệu quiz vào mã/link mời để bạn bè cùng chơi và so bảng xếp hạng trực tiếp.</p>
+    <button class="btn btn-primary" id="createPartyBtn">Tạo phòng &amp; sao chép link</button>
+  </div>
+  <div id="partyJoinPane" class="hidden">
+    <div class="field"><label>Tên của bạn</label><input id="joinName" placeholder="Ví dụ: Lan"></div>
+    <div class="field"><label>Mã phòng hoặc Link mời</label><input id="joinCodeInput" placeholder="Nhập mã 6 chữ số (ví dụ: 482915) hoặc link #party=..."></div>
+    <button class="btn btn-primary" id="joinPartyBtn">Vào phòng ngay</button>
+  </div>
+  <div id="partyPassPane" class="hidden">
+    <div class="field"><label>Chọn bài quiz</label><select id="passQuizSelect"></select></div>
+    <div class="field"><label>Danh sách người chơi (cách nhau bởi dấu phẩy)</label><input id="passPlayersInput" value="Bạn, Bạn A, Bạn B"></div>
+    <p class="meta">Mỗi người lần lượt trả lời hết bộ quiz trên cùng 1 thiết bị, sau đó hệ thống xếp hạng điểm và tốc độ.</p>
+    <button class="btn btn-primary" id="startPassPlayBtn">Bắt đầu đấu luân phiên</button>
+  </div>
+  <div id="partyInviteBox" class="hidden" style="margin-top:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#faf9ff">
+    <div class="meta">Mã phòng: <span class="party-code" id="partyCodeDisplay"></span></div>
+    <div class="field" style="margin-top:10px"><label>Link mời bạn bè</label><input id="partyShareLink" readonly></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-light" id="copyPartyLinkBtn">Sao chép link</button>
+      <button type="button" class="btn btn-primary" id="launchPartyBtn">Vào phòng chờ</button>
+    </div>
+  </div>
+</div></div>
+
+<script>
+const starter=[
+{"id": "hit2026", "title": "Nhạc Hot 2026", "desc": "20 câu đoán bài hát, ca sĩ qua video nhạc.", "category": "Giải trí", "icon": "🎵", "color": "#ffe8f1", "questions": [{"q": "Ai thể hiện bài hát này?", "a": ["MONO & tlinh", "Hngle & Bảo Anh", "SOOBIN & Binz", "Minh Huy & Pinny"], "correct": 1, "media": "https://www.youtube.com/watch?v=gJAbDSse5WM", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Low G", "MCK", "Dangrangto", "HIEUTHUHAI"], "correct": 3, "media": "https://www.youtube.com/watch?v=8sVtL0o-v7U", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["SOOBIN", "MONO", "GREY D", "Sơn Tùng M-TP (ft. Tyga)"], "correct": 3, "media": "https://www.youtube.com/watch?v=SlQR9iu09bQ", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Hoàng Thùy Linh", "Kiều Anh", "Phương Mỹ Chi & DTAP", "Bảo Anh"], "correct": 2, "media": "https://www.youtube.com/watch?v=UH21OnJwxZE", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Quốc Thiên", "Đinh Tùng Huy", "Hà An Huy", "Trúc Nhân"], "correct": 3, "media": "https://www.youtube.com/watch?v=0bUBfeUmHtM", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["HIEUTHUHAI & Wren Evans", "Low G & tlinh", "Binz & SOOBIN", "MCK & GREY D"], "correct": 2, "media": "https://www.youtube.com/watch?v=J0Jdd3Tz8kU", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Wren Evans", "Low G", "MCK", "Dangrangto"], "correct": 3, "media": "https://www.youtube.com/watch?v=PWRlaRB2F_g", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["CongB", "Vương Bình", "OSAD", "Inso"], "correct": 3, "media": "https://www.youtube.com/watch?v=qvcL_oYB0Nk", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Phương Mỹ Chi", "Kiều Anh", "Hoàng Thùy Linh", "Thùy Chi"], "correct": 2, "media": "https://www.youtube.com/watch?v=JlmKqFJIp8k", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["HIEUTHUHAI", "Quang Hùng MasterD", "Wean", "HurryKng"], "correct": 0, "media": "https://www.youtube.com/watch?v=OLaYISTt65E", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Hngle & Ari", "OSAD & Hà An Huy", "GREY D & MONO", "Minh Huy & Pinny"], "correct": 1, "media": "https://www.youtube.com/watch?v=hGu7BVQy5G0", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["MONO", "GREY D", "Wren Evans", "Hà An Huy"], "correct": 1, "media": "https://www.youtube.com/watch?v=SIxXaXF09oI", "mediaType": "youtube"}, {"q": "Ai thể hiện bài hát này?", "a": ["Kiều Anh", "Thùy Chi", "Bảo Anh", "Phương Mỹ Chi"], "correct": 0, "media": "https://www.youtube.com/watch?v=fp_wLMZwkH8", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Có Công Mài \"Sắc\"", "Thanh Tân", "Lá Ngọc Cành Vàng", "Tiếng Ru Cội Nguồn"], "correct": 0, "media": "https://www.youtube.com/watch?v=LetDNcvopbg", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Không Buông", "Ngày Rời Chuyến Bay", "Tìm Em", "Như Một Người Dưng"], "correct": 1, "media": "https://www.youtube.com/watch?v=sPQXOA6pzOg", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Tìm Em", "Mở Lòng Vì Ai", "Không Buông", "Kẻ Say Tình 2"], "correct": 2, "media": "https://www.youtube.com/watch?v=9UcQ7ddVjoc", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Gội Đầu", "Thanh Tân", "Công Tử Văn Thơ", "Vô Lượng Kiếp"], "correct": 1, "media": "https://www.youtube.com/watch?v=bZZn2B11b_c", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Secret", "Love Game", "Together We Shine", "Come My Way"], "correct": 0, "media": "https://www.youtube.com/watch?v=XwshmJV-DHg", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Tiếng Ru Cội Nguồn", "Hỏa Tâm", "Vạn Sự Như Ý", "Thiên Đường Với Người Thương"], "correct": 0, "media": "https://www.youtube.com/watch?v=KyZHbM_zC0I", "mediaType": "youtube"}, {"q": "Đoạn nhạc này là bài hát nào?", "a": ["Secret", "Vô Lượng Kiếp", "Hỏa Tâm", "Xương Rồng"], "correct": 2, "media": "https://www.youtube.com/watch?v=bOlQtdf1_Cc", "mediaType": "youtube"}]},
+{id:'s1',title:'Kiến thức tổng hợp',desc:'Kiểm tra kiến thức thường thức của bạn.',category:'Kiến thức',icon:'🧠',color:'#eeeaff',questions:[
+{q:'Hành tinh nào gần Mặt Trời nhất?',a:['Sao Kim','Sao Thủy','Trái Đất','Sao Hỏa'],correct:1,media:makeSvgCard('Vũ trụ','Hành tinh gần Mặt Trời'),mediaType:'image'},
+{q:'Đại dương lớn nhất trên Trái Đất là gì?',a:['Đại Tây Dương','Ấn Độ Dương','Thái Bình Dương','Bắc Băng Dương'],correct:2,media:makeSvgCard('Địa lý','Đại dương lớn nhất'),mediaType:'image'},
+{q:'Một năm thường có bao nhiêu ngày?',a:['364','365','366','360'],correct:1,media:makeSvgCard('Thời gian','Lịch dương cơ bản'),mediaType:'image'}]},
+{id:'s2',title:'Toán học cơ bản',desc:'Một vài phép tính để khởi động tư duy.',category:'Toán học',icon:'➗',color:'#e2f7ed',questions:[
+{q:'12 × 8 bằng bao nhiêu?',a:['86','96','108','88'],correct:1,media:makeSvgCard('Toán học','12 × 8 = ?'),mediaType:'image'},
+{q:'Căn bậc hai của 81 là?',a:['7','8','9','10'],correct:2,media:makeSvgCard('Toán học','√81 = ?'),mediaType:'image'},
+{q:'25% của 200 là bao nhiêu?',a:['25','40','50','75'],correct:2,media:makeSvgCard('Toán học','Tỉ lệ phần trăm'),mediaType:'image'}]},
+{id:'s3',title:'Khám phá khoa học',desc:'Thử sức với những kiến thức khoa học thú vị.',category:'Khoa học',icon:'🔬',color:'#fff0dc',questions:[
+{q:'Công thức hóa học của nước là gì?',a:['CO₂','H₂O','O₂','NaCl'],correct:1,media:makeSvgCard('Hóa học','Công thức nước'),mediaType:'image'},
+{q:'Bộ phận nào bơm máu đi khắp cơ thể?',a:['Phổi','Gan','Tim','Thận'],correct:2,media:makeSvgCard('Sinh học','Tuần hoàn máu'),mediaType:'image'},
+{q:'Ánh sáng truyền nhanh nhất trong môi trường nào?',a:['Nước','Không khí','Thủy tinh','Chân không'],correct:3,media:makeSvgCard('Vật lý','Tốc độ ánh sáng'),mediaType:'image'}]}
+];
+
+function makeSvgCard(tag, title){
+  const safeTag = esc(String(tag).slice(0,24));
+  const safeTitle = esc(String(title).slice(0,48));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#24214b"/><stop offset="100%" stop-color="#6257e8"/></linearGradient></defs><rect width="800" height="360" rx="20" fill="url(#g)"/><circle cx="690" cy="70" r="110" fill="#ffffff14"/><text x="48" y="88" fill="#c8c2ff" font-family="sans-serif" font-size="22" font-weight="700">${safeTag.toUpperCase()}</text><text x="48" y="185" fill="#ffffff" font-family="sans-serif" font-size="40" font-weight="800">${safeTitle}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+let userQuizzes=JSON.parse(localStorage.getItem('quizhub_quizzes')||'[]');
+let editingId=null, profile=JSON.parse(localStorage.getItem('quizhub_profile')||'null');
+let timerHandle=null, secondsLeft=0, questionTimerHandle=null, questionSecondsLeft=10, questionLocked=false;
+let played=Number(localStorage.getItem('quizhub_played')||0), current=null, answers=[], questionIndex=0;
+const $=id=>document.getElementById(id);
+function allQuizzes(){return [...starter,...userQuizzes]}
+function persist(){localStorage.setItem('quizhub_quizzes',JSON.stringify(userQuizzes));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function render(){
+ const q=allQuizzes(),term=$('searchInput').value.toLowerCase(),cat=$('categoryFilter').value;
+ $('totalQuizzes').textContent=q.length;$('myCount').textContent=userQuizzes.length;$('playedCount').textContent=played;
+ const list=q.filter(x=>(x.title+' '+x.desc).toLowerCase().includes(term)&&(cat==='all'||x.category===cat));
+ $('quizCards').innerHTML=list.length?list.map(x=>`<article class="quiz-card"><div class="card-top"><div class="subject-icon" style="background:${x.color||'#eeeaff'}">${x.icon||'✨'}</div><span class="tag">${esc(x.category)}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.desc||'Bài quiz do cộng đồng tạo.')}</p><div class="card-bottom"><span class="meta">${x.questions.length} câu hỏi · ${Number(x.duration)>0?x.duration+' phút · ':''}${userQuizzes.some(u=>u.id===x.id)?'Quiz của bạn':'Quiz mẫu'}</span><div style="display:flex;gap:6px;flex-wrap:wrap">${userQuizzes.some(u=>u.id===x.id)?`<button class="play" onclick="editQuiz('${x.id}')">Sửa</button>`:''}<button class="room-btn" onclick="openPartyModal('${x.id}')">Phòng</button><button class="play" onclick="startQuiz('${x.id}')">Bắt đầu →</button></div></div></article>`).join(''):'<div class="empty">Không tìm thấy bài quiz phù hợp.</div>';
+}
+
+function openCreate(){editingId=null;$('createModal').classList.add('show');$('createModal').querySelector('h2').textContent='✨ Tạo bài Quiz mới';if(!$('questionBuilder').children.length)addQuestion();}
+function closeModalById(id){$(id).classList.remove('show')}
+function closeCreate(){$('createModal').classList.remove('show')}
+
+let questionCount=0;
+function addQuestion(){
+ questionCount++;let n=questionCount,box=document.createElement('div');box.className='question-box';
+ box.innerHTML=`<div class="question-title">Câu hỏi ${n}</div><div class="field"><input class="q-text" placeholder="Nhập nội dung câu hỏi"></div><div class="media-field"><div class="field"><label>Hình ảnh hoặc video cho câu hỏi</label><div class="media-row"><input class="q-media-url" type="text" placeholder="Dán link https://... hoặc data:image/..."><input class="q-media-file" type="file" accept="image/*,video/*"></div><div class="q-media-preview"></div><button type="button" class="small-btn q-media-clear" style="margin-top:8px">Xóa media</button></div></div><div class="answers-grid">${[0,1,2,3].map(i=>`<div class="answer-input"><input type="radio" name="correct${n}" value="${i}" ${i===0?'checked':''}><input type="text" class="answer-text" placeholder="Đáp án ${i+1}"></div>`).join('')}</div><div class="field" style="margin-top:10px"><label>Giải thích đáp án (không bắt buộc)</label><input class="q-explanation" placeholder="Giải thích ngắn gọn"></div>`;
+ const urlInput=box.querySelector('.q-media-url'),fileInput=box.querySelector('.q-media-file'),preview=box.querySelector('.q-media-preview');
+ function showPreview(src,type){preview.innerHTML=type==='video'?`<video class="media-preview" controls src="${esc(src)}"></video>`:`<img class="media-preview" src="${esc(src)}" alt="Xem trước media">`;}
+ urlInput.addEventListener('input',()=>{const v=urlInput.value.trim();if(/^https?:\/\//i.test(v)||/^data:image\//i.test(v)){const isVideo=/\.(mp4|webm|ogg)(?:[?#]|$)/i.test(v);showPreview(v,isVideo?'video':'image')}else preview.innerHTML=''});
+ fileInput.addEventListener('change',()=>{const f=fileInput.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{box.dataset.media=reader.result;box.dataset.mediaType=f.type.startsWith('video/')?'video':'image';urlInput.value='';showPreview(reader.result,box.dataset.mediaType)};reader.readAsDataURL(f)});
+ box.querySelector('.q-media-clear').onclick=()=>{delete box.dataset.media;delete box.dataset.mediaType;urlInput.value='';fileInput.value='';preview.innerHTML=''};
+ $('questionBuilder').appendChild(box);
+}
+
+function editQuiz(id){
+ const x=userQuizzes.find(q=>q.id===id);if(!x)return;editingId=id;
+ $('quizTitle').value=x.title;$('quizDesc').value=x.desc||'';$('quizDuration').value=x.duration||0;$('quizCategory').value=x.category;
+ $('questionBuilder').innerHTML='';questionCount=0;
+ x.questions.forEach(q=>{addQuestion();const b=$('questionBuilder').lastElementChild;b.querySelector('.q-text').value=q.q;b.querySelectorAll('.answer-text').forEach((a,i)=>a.value=q.a[i]||'');const radios=b.querySelectorAll('input[type=radio]');if(radios[q.correct])radios[q.correct].checked=true;b.querySelector('.q-explanation').value=q.explanation||'';if(q.media){b.dataset.media=q.media;b.dataset.mediaType=q.mediaType||'image';b.querySelector('.q-media-url').value=q.media;b.querySelector('.q-media-url').dispatchEvent(new Event('input'))}});
+ $('createModal').querySelector('h2').textContent='✏️ Chỉnh sửa Quiz';$('createModal').classList.add('show');
+}
+
+function saveQuiz(){
+ const title=$('quizTitle').value.trim(),desc=$('quizDesc').value.trim(),category=$('quizCategory').value,requireMedia=$('requireMedia').checked;
+ const boxes=[...$('questionBuilder').querySelectorAll('.question-box')];
+ if(!title){alert('Vui lòng nhập tên bài quiz.');return}
+ const questions=[];
+ for(let i=0;i<boxes.length;i++){
+  const b=boxes[i],q=b.querySelector('.q-text').value.trim(),a=[...b.querySelectorAll('.answer-text')].map(x=>x.value.trim()),correct=b.querySelector('input[type=radio]:checked');
+  if(!q||a.some(x=>!x)){alert(`Vui lòng điền đủ câu hỏi và 4 đáp án ở câu ${i+1}.`);return}
+  let media=b.dataset.media||b.querySelector('.q-media-url').value.trim();
+  if(!media && requireMedia){media=makeSvgCard(category,q);}
+  const mediaType=b.dataset.mediaType||(/\.(mp4|webm|ogg)(?:[?#]|$)/i.test(media)?'video':'image');
+  questions.push({q,a,correct:Number(correct.value),explanation:b.querySelector('.q-explanation')?.value.trim()||'',media,mediaType});
+ }
+ if(!questions.length){alert('Hãy thêm ít nhất một câu hỏi.');return}
+ const quiz={id:editingId||'u'+Date.now(),title,desc,category,duration:Math.max(0,Math.min(180,Number($('quizDuration').value)||0)),icon:({'Kiến thức':'🧠','Toán học':'➗','Khoa học':'🔬','Lịch sử':'🏛️','Khác':'✨'})[category],color:'#eeeaff',questions,owner:profile?.name||'Bạn'};
+ if(editingId)userQuizzes=userQuizzes.map(x=>x.id===editingId?quiz:x);else userQuizzes.unshift(quiz);
+ persist();editingId=null;$('quizTitle').value='';$('quizDesc').value='';$('quizDuration').value='0';$('questionBuilder').innerHTML='';questionCount=0;closeCreate();render();showHome();
+}
+
+function showHome(){stopGame();clearInterval(timerHandle);clearTimeout(questionTimerHandle);$('homeView').classList.remove('hidden');$('playView').classList.add('hidden');$('crumbName').textContent='Khám phá';}
+function startQuiz(id){
+ if(timerHandle)clearInterval(timerHandle);if(questionTimerHandle)clearInterval(questionTimerHandle);
+ current=allQuizzes().find(x=>x.id===id);if(!current)return;answers=Array(current.questions.length).fill(null);questionIndex=0;
+ secondsLeft=(Number(current.duration)||0)*60;
+ $('homeView').classList.add('hidden');$('playView').classList.remove('hidden');$('crumbName').textContent=current.title;renderQuestion();
+ if(secondsLeft>0){timerHandle=setInterval(()=>{secondsLeft--;const el=$('timerValue');if(el)el.textContent=formatTime(secondsLeft);if(secondsLeft<=0){clearInterval(timerHandle);finishQuiz(true)}},1000)}
+}
+function formatTime(s){return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+function renderQuestion(){
+ if(questionTimerHandle)clearInterval(questionTimerHandle);
+ questionSecondsLeft=10;questionLocked=false;questionStartedAt=Date.now();
+ if(questionIndex===0)answerMs=[];
+ const q=current.questions[questionIndex],total=current.questions.length,selected=answers[questionIndex];
+ const ytId=(String(q.media||'').match(/(?:youtu\.be\/|[?&]v=)([\w-]{11})/)||[])[1];
+ const mediaHtml=ytId?`<div class="question-media yt-box"><iframe src="https://www.youtube.com/embed/${ytId}?enablejsapi=1&autoplay=1&start=40&playsinline=1&rel=0" onload="applyVolume()" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="yt-tiles">${tileCover()}</div><div class="yt-mask">🎵 Nghe và đoán · bấm ▶ nếu video chưa chạy</div></div>`:q.media?`<div class="question-media">${q.mediaType==='video'?`<video controls playsinline preload="metadata" src="${esc(q.media)}"></video>`:`<img src="${esc(q.media)}" alt="Hình minh họa câu hỏi">`}</div>`:'';
+ // ảnh tải lên / video cũng được che ô (bỏ qua thẻ chữ tự tạo)
+ const media=mediaHtml&&!ytId&&!String(q.media).startsWith('data:image/svg')?mediaHtml.replace('class="question-media"','class="question-media tile-box"').replace(/<\/div>$/,`<div class="yt-tiles">${tileCover()}</div></div>`):mediaHtml;
+ const info=partyState?`PIN ${esc(partyState.code)}`:passMode?`Lượt của ${esc(passMode.players[passMode.idx].name)}`:'QuizHub';
+ $('quizArea').innerHTML=`<div class="game"><div class="game-top"><span>${info}</span><span class="grow">${esc(current.title)}</span><span class="${secondsLeft>0?'':'hidden'}">⏱ <span id="timerValue">${formatTime(secondsLeft)}</span></span><span>Câu ${questionIndex+1}/${total}</span><label class="vol"><button type="button" id="volBtn" onclick="toggleMute()" aria-label="Tắt hoặc bật tiếng">🔊</button><input type="range" min="0" max="100" value="${volume}" oninput="setVolume(this.value)" aria-label="Âm lượng"></label><button type="button" onclick="${partyState?'leavePartyRoom()':'showHome()'}">Thoát</button></div>
+ <div class="game-main ${media?'':'nomedia'}"><div class="game-q"><h2>${esc(q.q)}</h2><div class="options">${q.a.map((a,i)=>`<button class="option ${selected===i?'selected':''}" onclick="choose(${i})"><span class="option-key">${'ABCD'[i]}</span>${esc(a)}</button>`).join('')}</div><div class="game-bar"><div id="questionTimerBar"></div><span id="questionTimerValue">1000</span></div><div class="pick-list" id="pickList" aria-live="polite"></div><div class="timeout-feedback hidden" id="timeoutFeedback"></div></div>${media?`<div class="game-media">${media}</div>`:''}</div>
+ <div class="game-players" id="${partyState?'partyBoard':'soloBoard'}"></div></div>`;
+ if(!partyState) renderSoloPlayer();
+ startPointsBar();
+ applyVolume();
+ if(partyState) renderPartyBoard();
+ questionTimerHandle=setInterval(()=>{
+  questionSecondsLeft--;
+  if(questionSecondsLeft<=0){clearInterval(questionTimerHandle);revealAnswer();}
+ },1000);
+}
+// Thanh điểm: số điểm còn giành được nếu trả lời ngay lúc này (1000 → 500)
+let pointsBarHandle=null;
+function startPointsBar(){
+ clearInterval(pointsBarHandle);
+ pointsBarHandle=setInterval(()=>{
+  const left=Math.max(0,1-(Date.now()-questionStartedAt)/10000),v=$('questionTimerValue'),b=$('questionTimerBar');
+  if(!v||!b||left<=0){clearInterval(pointsBarHandle);if(b)b.style.width='0%';if(v)v.textContent='Hết giờ';return}
+  b.style.width=(left*100)+'%';v.textContent=500+Math.round(500*left);
+ },100);
+}
+function playerChip(name,score,me,n,rank){
+ const colors=['#a9f5da','#ffc978','#cdec85','#ffa8a4','#a8d8ff','#e2bcff'];
+ return `<div class="gp ${me?'me':''}"><i style="background:${colors[n%colors.length]}">${esc(([...String(name||'?')][0]).toUpperCase())}${rank?`<em>${rank}</em>`:''}</i><span>${esc(name)}</span><b>${Number(score)||0}</b></div>`;
+}
+function renderSoloPlayer(upTo=questionIndex-1){
+ const el=$('soloBoard');if(!el)return;
+ el.innerHTML=playerChip(passMode?passMode.players[passMode.idx].name:(profile?.name||'Bạn'),totalPoints(upTo),true,0);
+}
+
+// --- AI ĐÃ CHỌN (xếp theo tốc độ) ---
+let picks={};
+function announcePick(){
+ const msg={type:'pick',code:partyState.code,playerId:partyState.myId,name:partyState.myName,q:questionIndex,ms:answerMs[questionIndex]};
+ handlePartyMessage(msg);sendPartyMessage(msg);
+}
+function pickOrder(){return Object.entries(picks[questionIndex]||{}).sort((a,b)=>a[1].ms-b[1].ms)}
+function pickRank(id){return pickOrder().findIndex(([k])=>k===id)+1}
+function renderPickList(){
+ const el=$('pickList');if(!el)return;
+ const html=pickOrder().map(([,p],n)=>`<span>${n+1}. ${esc(p.name)} · ${(p.ms/1000).toFixed(1)}s</span>`).join('');
+ if(el.dataset.html!==html){el.dataset.html=html;el.innerHTML=html}
+}
+function renderPicks(){if($('partyBoard'))renderPartyBoard()}
+
+// --- ÂM LƯỢNG & TẮT NHẠC ---
+let volume=80,lastVolume=80;
+try{const v=localStorage.getItem('quizhub_volume');if(v!==null)volume=Number(v)}catch(e){}
+function applyVolume(){
+ const send=()=>{
+  const f=document.querySelector('.yt-box iframe');
+  if(f)for(const [func,args] of [[volume?'unMute':'mute',[]],['setVolume',[volume]]])f.contentWindow.postMessage(JSON.stringify({event:'command',func,args}),'*');
+  document.querySelectorAll('#quizArea video').forEach(v=>{v.volume=volume/100});
+  const b=$('volBtn');if(b)b.textContent=volume==0?'🔇':volume<50?'🔉':'🔊';
+ };
+ send();setTimeout(send,600);setTimeout(send,1500); // trình phát YouTube cần một lúc mới nhận lệnh
+}
+function setVolume(v){volume=Number(v);try{localStorage.setItem('quizhub_volume',volume)}catch(e){}applyVolume()}
+function toggleMute(){
+ if(volume){lastVolume=volume;setVolume(0)}else setVolume(lastVolume||80);
+ const r=document.querySelector('.vol input');if(r)r.value=volume;
+}
+function stopGame(){
+ clearInterval(timerHandle);clearInterval(questionTimerHandle);clearTimeout(questionTimerHandle);clearInterval(pointsBarHandle);
+ const area=$('quizArea');if(area)area.innerHTML='';
+}
+
+// --- TÍNH ĐIỂM & BẢNG XẾP HẠNG ---
+// Đúng: 500 điểm + tối đa 500 điểm tốc độ. Sai hoặc bỏ trống: 0 điểm.
+let answerMs=[], questionStartedAt=0;
+function pointsFor(i){
+ if(answers[i]!==current.questions[i].correct)return 0;
+ return 500+Math.round(500*Math.max(0,1-(answerMs[i]??10000)/10000));
+}
+function totalPoints(upTo=current.questions.length-1){let t=0;for(let i=0;i<=upTo;i++)t+=pointsFor(i);return t}
+function pointsHistory(){return current.questions.map((q,i)=>totalPoints(i))}
+function savedScores(){try{return JSON.parse(localStorage.getItem('quizhub_scores_'+current.id))||[]}catch(e){return []}}
+function saveScore(){
+ const h=pointsHistory(),list=[...savedScores(),{name:profile?.name||'Bạn',date:new Date().toLocaleDateString('vi-VN'),history:h}];
+ const mine=list[list.length-1];
+ list.sort((a,b)=>b.history[b.history.length-1]-a.history[a.history.length-1]);
+ try{localStorage.setItem('quizhub_scores_'+current.id,JSON.stringify(list.slice(0,5)))}catch(e){}
+ const top=list.slice(0,5);if(!top.includes(mine))top.push(mine);
+ finalRows=top.map(r=>({name:`${r.name} (${r===mine?'lượt này':r.date})`,score:r.history[r.history.length-1],me:r===mine}));
+}
+let finalRows=[];
+function rankingRows(){
+ const i=questionIndex;
+ if(partyState)return Object.values(partyState.players).map(p=>({name:p.name,score:Number(p.score)||0,me:p.id===partyState.myId}));
+ if(passMode)return passMode.players.map((p,n)=>n===passMode.idx?{name:p.name,score:totalPoints(i),me:true}:{name:p.name,score:n<passMode.idx?p.history[i]:null});
+ return [{name:(profile?.name||'Bạn')+' (lượt này)',score:totalPoints(i),me:true},...savedScores().map(r=>({name:`${r.name} (${r.date})`,score:r.history[Math.min(i,r.history.length-1)]}))];
+}
+function renderRanking(){
+ const el=$('rankList');if(!el)return;
+ const final=el.dataset.final==='1';
+ el.innerHTML=(final&&!partyState?finalRows:rankingRows()).sort((a,b)=>(b.score??-1)-(a.score??-1)).map((r,n)=>`<div class="rank-row ${r.me?'me':''}"><span class="pos">${r.score===null?'–':['🥇','🥈','🥉'][n]||n+1}</span><span class="who">${esc(r.name)}</span>${r.me&&!final?`<span class="gain">+${pointsFor(questionIndex)}</span>`:''}<strong>${r.score===null?'Chưa chơi':r.score+' đ'}</strong></div>`).join('');
+}
+function showRanking(){
+ const main=document.querySelector('.game-main');main.className='game-main nomedia';main.innerHTML='<div class="question-panel"></div>';
+ document.querySelector('.question-panel').innerHTML=`<div class="q-label">SAU CÂU ${questionIndex+1}</div><h2>🏆 Bảng xếp hạng</h2><div class="rank-list" id="rankList"></div><div class="meta">Câu tiếp theo sau 4 giây...</div>`;
+ const board=$('partyBoard');if(board)board.classList.add('hidden');
+ renderRanking();
+ questionTimerHandle=setTimeout(nextQuestion,4000);
+}
+// Hết 10 giây: khóa đáp án, tô màu đúng/sai, chờ 3 giây rồi tự chuyển câu
+// 12 ô che video, mở ngẫu nhiên từng ô từ giây thứ 1 đến giây thứ 9
+function tileCover(){
+ const order=[...Array(12).keys()].sort(()=>Math.random()-.5);
+ return order.map(n=>`<i style="animation-delay:${(1+n*8/11).toFixed(2)}s"></i>`).join('');
+}
+function revealAnswer(){
+ questionLocked=true;
+ const q=current.questions[questionIndex],picked=answers[questionIndex];
+ document.querySelectorAll('.option').forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.correct)btn.classList.add('correct');
+  else if(i===picked)btn.classList.add('incorrect');
+ });
+ const verdict=picked===q.correct?'✅ Chính xác!':picked===null?'⏰ Hết giờ!':'❌ Chưa đúng!';
+ document.querySelector('.yt-mask')?.remove();document.querySelector('.yt-tiles')?.remove();
+ const box=$('timeoutFeedback');box.classList.remove('hidden');
+ box.innerHTML=`<strong>${verdict} Đáp án đúng: ${'ABCD'[q.correct]}. ${esc(q.a[q.correct])}</strong>${q.explanation?`<div>${esc(q.explanation)}</div>`:''}<div class="meta">+${pointsFor(questionIndex)} điểm · ${questionIndex===current.questions.length-1?'Kết quả chung cuộc':'Bảng xếp hạng'} hiện sau 3 giây...</div>`;
+ if(partyState)syncPartyProgress(false);else renderSoloPlayer(questionIndex);
+ questionTimerHandle=setTimeout(questionIndex===current.questions.length-1?nextQuestion:showRanking,3000);
+}
+function choose(i){if(questionLocked)return;answers[questionIndex]=i;answerMs[questionIndex]=Date.now()-questionStartedAt;if(partyState)announcePick();document.querySelectorAll('.option').forEach((b,idx)=>b.classList.toggle('selected',idx===i));}
+function nextQuestion(){if(questionIndex<current.questions.length-1){questionIndex++;renderQuestion()}else finishQuiz()}
+function finishQuiz(timeUp=false){
+ if(timerHandle)clearInterval(timerHandle);if(questionTimerHandle)clearInterval(questionTimerHandle);
+ if(passMode){finishPassTurn();return;}
+ if(partyState)syncPartyProgress(true);
+ const correct=current.questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0),total=current.questions.length,percent=Math.round(correct/total*100);
+ if(!partyState)saveScore();
+ played++;localStorage.setItem('quizhub_played',played);$('playedCount').textContent=played;
+ const actions=partyState?`<button class="btn btn-primary" onclick="leavePartyRoom()">Rời phòng</button>`:`<button class="btn btn-primary" onclick="startQuiz('${current.id}')">Làm lại</button> <button class="btn btn-light" onclick="showHome()">Về trang chủ</button>`;
+ $('quizArea').innerHTML=`<div class="question-panel result"><div style="font-size:48px">🏆</div><div class="q-label">${timeUp?'ĐÃ HẾT THỜI GIAN':'KẾT QUẢ CHUNG CUỘC'}</div><h2>Bảng xếp hạng cuối cùng</h2><div class="score-circle">${totalPoints()}</div><p>Tổng điểm của bạn · Đúng ${correct}/${total} câu</p><div class="rank-list" id="rankList" data-final="1"></div>${actions}</div>`;
+ renderRanking();
+}
+
+// --- AI QUIZ GENERATION ---
+function syncAiModeUI(){
+  const mode = $('aiMode').value;
+  $('geminiKeyField').style.display = mode === 'gemini' ? 'grid' : 'none';
+  $('backendUrlField').style.display = mode === 'backend' ? 'grid' : 'none';
+}
+
+function generateLocalQuiz(topic, count, level){
+  const templates = [
+    {q:`Khái niệm cốt lõi nào thường gắn liền với "${topic}" ở mức ${level}?`,a:['Định nghĩa & nguyên lý nền tảng','Trang trí giao diện ngẫu nhiên','Sao chép dữ liệu không kiểm chứng','Bỏ qua bước đánh giá'],correct:0,exp:`${topic} tập trung vào nguyên lý nền tảng và khả năng áp dụng.`},
+    {q:`Khi học "${topic}", bước nào giúp ghi nhớ lâu nhất?`,a:['Đọc lướt một lần','Tóm tắt ý chính & luyện tập','Học vẹt không ví dụ','Bỏ qua phần giải thích'],correct:1,exp:'Tóm tắt ý chính kết hợp luyện tập chủ động tăng hiệu quả ghi nhớ.'},
+    {q:`Sai lầm phổ biến khi tiếp cận "${topic}" là gì?`,a:['Chia nhỏ mục tiêu','Thiếu kiểm chứng nguồn thông tin','Làm bài kiểm tra định kỳ','Ghi chú từ khóa'],correct:1,exp:'Thiếu kiểm chứng dễ dẫn đến hiểu sai bản chất.'},
+    {q:`Trong thực hành "${topic}", tiêu chí nào quan trọng nhất?`,a:['Tính chính xác & logic','Số lượng từ ngữ dài dòng','Màu sắc slide','Độ phức tạp không cần thiết'],correct:0,exp:'Tính chính xác và tính logic luôn là ưu tiên hàng đầu.'},
+    {q:`Cách tốt nhất để đánh giá tiến bộ về "${topic}" là gì?`,a:['Làm quiz theo từng mốc','Không bao giờ ôn lại','Chỉ xem đáp án mẫu','So sánh điểm ngẫu nhiên'],correct:0,exp:'Làm quiz định kỳ giúp phát hiện lỗ hổng kiến thức kịp thời.'}
+  ];
+  const questions = Array.from({length:count}, (_,i)=>{
+    const t = templates[i % templates.length];
+    return {
+      q: count > templates.length ? `${t.q} (Câu ${i+1})` : t.q,
+      a: t.a,
+      correct: t.correct,
+      explanation: t.exp,
+      media: makeSvgCard(topic, `Câu ${i+1} · ${level}`),
+      mediaType: 'image'
+    };
+  });
+  return {
+    title: `Quiz AI: ${topic}`,
+    description: `Bộ câu hỏi ${level.toLowerCase()} về ${topic} (tạo cục bộ).`,
+    category: 'Khác',
+    questions
+  };
+}
+
+async function generateGeminiQuiz(topic, count, level, apiKey){
+  const prompt = `Tạo ${count} câu hỏi trắc nghiệm tiếng Việt về chủ đề "${topic}", độ khó "${level}".
+Trả về DUY NHẤT JSON hợp lệ (không markdown) theo cấu trúc:
+{"title":"...","description":"...","questions":[{"q":"...","a":["...","...","...","..."],"correct":0,"explanation":"..."}]}`;
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})
+  });
+  if(!res.ok) throw new Error('Gemini HTTP ' + res.status);
+  const raw = await res.json();
+  const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const cleaned = text.replace(/^```json\s*/i,'').replace(/```$/,'').trim();
+  const data = JSON.parse(cleaned);
+  if(!Array.isArray(data.questions) || !data.questions.length) throw new Error('Phản hồi không có mảng questions');
+  data.questions = data.questions.slice(0,count).map((q,i)=>({
+    q:q.q,
+    a:Array.isArray(q.a)&&q.a.length===4?q.a:['A','B','C','D'],
+    correct:Number(q.correct)||0,
+    explanation:q.explanation||'',
+    media:q.media || makeSvgCard(topic, `Câu ${i+1}`),
+    mediaType:'image'
+  }));
+  return data;
+}
+
+function populateBuilderFromAI(data, topic){
+  $('quizTitle').value = data.title || ('Quiz AI: ' + topic);
+  $('quizDesc').value = data.description || ('Quiz tạo bằng AI về ' + topic);
+  $('quizCategory').value = data.category || 'Khác';
+  $('questionBuilder').innerHTML = ''; questionCount = 0;
+  data.questions.forEach((q,i)=>{
+    addQuestion();
+    const b = $('questionBuilder').lastElementChild;
+    b.querySelector('.q-text').value = q.q;
+    b.querySelectorAll('.answer-text').forEach((inp,idx)=>inp.value = q.a[idx] || '');
+    const radios = b.querySelectorAll('input[type=radio]');
+    if(radios[q.correct]) radios[q.correct].checked = true;
+    b.querySelector('.q-explanation').value = q.explanation || '';
+    const media = q.media || makeSvgCard(topic, `Câu ${i+1}`);
+    b.dataset.media = media;
+    b.dataset.mediaType = q.mediaType || 'image';
+    b.querySelector('.q-media-url').value = media;
+    b.querySelector('.q-media-url').dispatchEvent(new Event('input'));
+  });
+}
+
+$('aiOpen').onclick=()=>{
+  $('aiModal').classList.add('show');
+  $('aiEndpoint').value = localStorage.getItem('quizhub_ai_endpoint') || '';
+  $('aiGeminiKey').value = localStorage.getItem('quizhub_gemini_key') || '';
+  syncAiModeUI();
+};
+$('aiMode').onchange = syncAiModeUI;
+
+$('generateAI').onclick=async()=>{
+  const topic=$('aiTopic').value.trim(), mode=$('aiMode').value;
+  const count=Math.max(1,Math.min(20,Number($('aiCount').value)||5)), level=$('aiLevel').value;
+  if(!topic){alert('Nhập chủ đề trước nhé.');return}
+  $('aiStatus').textContent='Đang tạo câu hỏi...';
+  try{
+    let data;
+    if(mode==='local'){
+      data = generateLocalQuiz(topic,count,level);
+    }else if(mode==='gemini'){
+      const key=$('aiGeminiKey').value.trim();
+      if(!key) throw new Error('Vui lòng nhập Gemini API key.');
+      localStorage.setItem('quizhub_gemini_key',key);
+      data = await generateGeminiQuiz(topic,count,level,key);
+    }else{
+      const endpoint=$('aiEndpoint').value.trim();
+      if(!endpoint) throw new Error('Vui lòng nhập AI backend URL.');
+      localStorage.setItem('quizhub_ai_endpoint',endpoint);
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,count,level})});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      data = await r.json();
+      if(!Array.isArray(data.questions)||!data.questions.length) throw new Error('Backend cần trả về mảng questions');
+    }
+    populateBuilderFromAI(data,topic);
+    closeModalById('aiModal');
+    $('createModal').querySelector('h2').textContent='✦ Quiz do AI tạo — kiểm tra trước khi lưu';
+    $('createModal').classList.add('show');
+    $('aiStatus').textContent='Tạo thành công.';
+  }catch(e){
+    $('aiStatus').textContent='Lỗi: '+e.message;
+    alert('Không thể tạo quiz: '+e.message);
+  }
+};
+
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.view==='my'){$('listHeading').textContent='Quiz của tôi';$('quizCards').innerHTML=userQuizzes.length?userQuizzes.map(x=>`<article class="quiz-card"><div class="card-top"><div class="subject-icon" style="background:#eeeaff">${x.icon||'✨'}</div><button class="play" onclick="deleteQuiz('${x.id}')">Xóa</button></div><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p><div class="card-bottom"><span class="meta">${x.questions.length} câu hỏi</span><button class="play" onclick="startQuiz('${x.id}')">Bắt đầu →</button></div></article>`).join(''):'<div class="empty">Bạn chưa tạo quiz nào.</div>'}
+ else{$('listHeading').textContent='Khám phá quiz';render()}
+ showHome();$('crumbName').textContent=b.dataset.view==='my'?'Quiz của tôi':'Khám phá';
+ document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));
+}));
+function deleteQuiz(id){if(confirm('Xóa bài quiz này?')){userQuizzes=userQuizzes.filter(x=>x.id!==id);persist();document.querySelector('[data-view="my"]').click()}}
+$('topCreate').onclick=openCreate;$('heroCreate').onclick=openCreate;$('navCreate').onclick=openCreate;$('closeModal').onclick=closeCreate;$('addQuestion').onclick=addQuestion;$('saveQuiz').onclick=saveQuiz;
+$('accountBtn').onclick=()=>{$('profileName').value=profile?.name||'';$('profileEmail').value=profile?.email||'';$('accountModal').classList.add('show')};
+$('saveProfile').onclick=()=>{const name=$('profileName').value.trim();if(!name){alert('Nhập tên hiển thị.');return}profile={name,email:$('profileEmail').value.trim()};localStorage.setItem('quizhub_profile',JSON.stringify(profile));updateAccount();closeModalById('accountModal')};
+$('logoutBtn').onclick=()=>{profile=null;localStorage.removeItem('quizhub_profile');updateAccount();closeModalById('accountModal')};
+function updateAccount(){$('accountBtn').textContent=profile?profile.name:'Đăng nhập';$('avatar').textContent=profile?(profile.name[0]||'Q').toUpperCase():'Q'}updateAccount();
+$('searchInput').addEventListener('input',render);$('categoryFilter').addEventListener('change',render);
+$('createModal').addEventListener('click',e=>{if(e.target===$('createModal'))closeCreate()});
+render();
+
+// --- PLAY WITH FRIENDS (ROOM / INVITE / PASS & PLAY) ---
+let partyState = null;
+let partyChannel = null;
+let partySocket = null;
+let passMode = null; // { players: [{name, score, timeMs, answers}], idx: 0, quiz: null, startedAt: 0 }
+
+function genRoomCode(){
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function encodePartyPayload(obj){
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+}
+function decodePartyPayload(str){
+  return JSON.parse(decodeURIComponent(escape(atob(str))));
+}
+
+function switchPartyTab(tab){
+  $('tabHostParty').classList.toggle('active', tab==='host');
+  $('tabJoinParty').classList.toggle('active', tab==='join');
+  $('tabLocalPass').classList.toggle('active', tab==='pass');
+  $('partyHostPane').classList.toggle('hidden', tab!=='host');
+  $('partyJoinPane').classList.toggle('hidden', tab!=='join');
+  $('partyPassPane').classList.toggle('hidden', tab!=='pass');
+}
+
+function openPartyModal(presetQuizId){
+  const quizzes = allQuizzes();
+  const opts = quizzes.map(q=>`<option value="${esc(q.id)}" ${q.id===presetQuizId?'selected':''}>${esc(q.title)} (${q.questions.length} câu)</option>`).join('');
+  $('hostQuizSelect').innerHTML = opts;
+  $('passQuizSelect').innerHTML = opts;
+  $('hostName').value = profile?.name || 'Bạn';
+  $('joinName').value = profile?.name || '';
+  $('partyRelayUrl').value = localStorage.getItem('quizhub_party_relay') || '';
+  $('partyInviteBox').classList.add('hidden');
+  switchPartyTab('host');
+  $('partyModal').classList.add('show');
+}
+
+function connectPartyTransport(roomId, relayUrl){
+  if(partyChannel){ try{partyChannel.close()}catch(e){} partyChannel = null; }
+  if(partySocket){ try{partySocket.close()}catch(e){} partySocket = null; }
+  if('BroadcastChannel' in window){
+    partyChannel = new BroadcastChannel('quizhub_room_' + roomId);
+    partyChannel.onmessage = (ev)=>handlePartyMessage(ev.data);
+  }
+  // Mở qua server.js thì tự dùng chính máy chủ đó làm relay
+  if(!relayUrl && /^https?:$/.test(location.protocol)) relayUrl = (location.protocol==='https:'?'wss://':'ws://') + location.host;
+  if(relayUrl && /^wss?:\/\//i.test(relayUrl)){
+    try{
+      const sock = partySocket = new WebSocket(relayUrl);
+      sock.onclose = ()=>{
+        updateNetStatus();
+        setTimeout(()=>{ if(partyState && partyState.code===roomId && partySocket===sock) connectPartyTransport(roomId, relayUrl); },1500);
+      };
+      partySocket.onopen = ()=>{
+        updateNetStatus();
+        partySocket.send(JSON.stringify({type:'join_room',roomId}));
+        if(partyState) sendPartyMessage({type:'hello',code:roomId,playerId:partyState.myId,name:partyState.myName,isHost:!!partyState.isHost,score:0,progress:0,done:false});
+      };
+      partySocket.onmessage = (ev)=>{
+        try{
+          const msg = JSON.parse(ev.data);
+          if(msg.roomId === roomId && msg.payload) handlePartyMessage(msg.payload);
+        }catch(e){}
+      };
+    }catch(e){}
+  }
+}
+
+function updateNetStatus(){
+  const el=$('netStatus'); if(!el) return;
+  const ok=partySocket && partySocket.readyState===WebSocket.OPEN;
+  el.textContent = ok ? '🟢 Đã kết nối máy chủ' : '🔴 Chưa kết nối máy chủ, đang thử lại...';
+}
+// Cứ 3 giây báo có mặt một lần, để ai vào trước, vào sau hay rớt mạng đều thấy nhau
+setInterval(()=>{
+  if(!partyState) return;
+  const me=partyState.players[partyState.myId]||{};
+  sendPartyMessage({type:'hello',code:partyState.code,playerId:partyState.myId,name:partyState.myName,isHost:!!partyState.isHost,score:me.score||0,progress:me.progress||0,done:!!me.done});
+},3000);
+
+function sendPartyMessage(payload){
+  if(!partyState) return;
+  if(partyChannel) partyChannel.postMessage(payload);
+  if(partySocket && partySocket.readyState === WebSocket.OPEN){
+    partySocket.send(JSON.stringify({type:'relay',roomId:partyState.code,payload}));
+  }
+}
+
+function handlePartyMessage(msg){
+  if(!partyState || !msg || msg.code !== partyState.code) return;
+  if(msg.type === 'need_quiz'){
+    if(partyState.isHost) sendPartyMessage({type:'quiz', code:partyState.code, quiz:compactQuiz(partyState.quiz)});
+    return;
+  }
+  if(msg.type === 'pick'){
+    (picks[msg.q] ||= {})[msg.playerId] = {name:msg.name, ms:msg.ms};
+    renderPicks();
+    return;
+  }
+  if(msg.type === 'hello' || msg.type === 'progress'){
+    const prev = partyState.players[msg.playerId] || {};
+    partyState.players[msg.playerId] = {
+      id: msg.playerId,
+      name: msg.name,
+      isHost: msg.isHost !== undefined ? msg.isHost : !!prev.isHost,
+      score: msg.score !== undefined ? msg.score : (prev.score || 0),
+      progress: msg.progress !== undefined ? msg.progress : (prev.progress || 0),
+      done: msg.done !== undefined ? !!msg.done : !!prev.done
+    };
+    savePartySnapshot();
+    if(partyState.status === 'waiting') renderPartyLobby();
+    else renderPartyBoard();
+    // Host replies with current roster so newcomers immediately see everyone
+    if(msg.type === 'hello' && partyState.isHost && msg.playerId !== partyState.myId){
+      sendPartyMessage({type:'roster', code:partyState.code, players:partyState.players, status:partyState.status});
+    }
+  } else if(msg.type === 'roster' && msg.players){
+    const mine = partyState.players[partyState.myId];
+    partyState.players = {...partyState.players, ...msg.players};
+    if(mine) partyState.players[partyState.myId] = mine;
+    if(msg.status === 'playing' && partyState.status === 'waiting' && !partyState.isHost){ beginPartyGame(); return; }
+    savePartySnapshot();
+    if(partyState.status === 'waiting') renderPartyLobby();
+    else renderPartyBoard();
+  } else if(msg.type === 'start_game'){
+    if(partyState.status !== 'playing'){
+      beginPartyGame();
+    }
+  }
+}
+
+function savePartySnapshot(){
+  if(!partyState) return;
+  try{ localStorage.setItem('quizhub_room_' + partyState.code, JSON.stringify(partyState)); }catch(e){}
+}
+
+function renderPartyBoard(){
+  renderRanking();
+  const board = $('partyBoard');
+  if(!board || !partyState) return;
+  const list = Object.values(partyState.players).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+  board.innerHTML = list.map((p,n)=>playerChip(p.name,p.score,p.id===partyState.myId,n,pickRank(p.id))).join('');
+  renderPickList();
+}
+
+function compactQuiz(quiz){
+  return {id:quiz.id,title:quiz.title,desc:quiz.desc,category:quiz.category,duration:quiz.duration,
+    questions:quiz.questions.map(q=>({q:q.q,a:q.a,correct:q.correct,explanation:q.explanation||'',mediaType:q.mediaType||'image',
+      media:(q.media && String(q.media).length<3500)?q.media:''}))};
+}
+// Máy khác chỉ có mã 6 số: hỏi xin quiz từ chủ phòng qua máy chủ
+function fetchRoomQuiz(code){
+  return new Promise(resolve=>{
+    if(!/^https?:$/.test(location.protocol)) return resolve(null);
+    let ws, timer;
+    const end=v=>{clearTimeout(timer);try{ws.close()}catch(e){}resolve(v)};
+    try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host)}catch(e){return resolve(null)}
+    timer=setTimeout(()=>end(null),8000);
+    ws.onopen=()=>{ws.send(JSON.stringify({type:'join_room',roomId:code}));ws.send(JSON.stringify({type:'relay',roomId:code,payload:{type:'need_quiz',code}}))};
+    ws.onmessage=ev=>{try{const m=JSON.parse(ev.data).payload;if(m&&m.type==='quiz'&&m.code===code)end(m.quiz)}catch(e){}};
+    ws.onerror=()=>end(null);
+  });
+}
+
+function buildPartyShareUrl(state){
+  const compact = {code: state.code, quiz: compactQuiz(state.quiz)};
+  return location.href.split('#')[0] + '#party=' + encodePartyPayload(compact);
+}
+
+function launchPartyRoom(state){
+  passMode = null;
+  partyState = state;
+  partyState.status = 'waiting';
+  current = state.quiz;
+  if(timerHandle) clearInterval(timerHandle);
+  if(questionTimerHandle) clearInterval(questionTimerHandle);
+  $('homeView').classList.add('hidden');
+  $('playView').classList.remove('hidden');
+  $('crumbName').textContent = `Phòng chờ ${state.code} · ${current.title}`;
+  connectPartyTransport(state.code, state.relayUrl || '');
+  savePartySnapshot();
+  sendPartyMessage({
+    type:'hello',
+    code:state.code,
+    playerId:state.myId,
+    name:state.myName,
+    isHost:!!state.isHost,
+    score:0,
+    progress:0,
+    done:false
+  });
+  renderPartyLobby();
+}
+
+function renderPartyLobby(){
+  if(!partyState) return;
+  const players = Object.values(partyState.players || {});
+  const shareUrl = buildPartyShareUrl(partyState);
+  const cards = players.map(p=>`
+    <div class="lobby-player ${p.isHost?'host':''}">
+      <div class="lobby-avatar">${esc((p.name||'?')[0].toUpperCase())}</div>
+      <div class="lobby-player-info">
+        <strong>${p.isHost?'👑 ':''}${esc(p.name)}${p.id===partyState.myId?' (Bạn)':''}</strong>
+        <span>${p.isHost?'Chủ phòng':'Đã sẵn sàng'}</span>
+      </div>
+    </div>
+  `).join('');
+  const actionBtn = partyState.isHost
+    ? `<button type="button" class="btn btn-primary" onclick="hostStartPartyGame()">🚀 Bắt đầu chơi ngay (${players.length} người)</button>`
+    : `<div class="meta" style="padding:10px 14px;background:#f5f4ff;border-radius:10px;color:#5145c6;font-weight:700"><span class="lobby-pulse"></span>Đang chờ chủ phòng ấn Bắt đầu...</div>`;
+  $('quizArea').innerHTML = `
+    <div class="lobby-card">
+      <div class="q-label"><span class="lobby-pulse"></span>HÀNG CHỜ BẠN BÈ</div>
+      <h2 style="margin:8px 0 4px">${esc(partyState.quiz.title)}</h2>
+      <p class="meta" style="margin:0">${partyState.quiz.questions.length} câu hỏi · Gửi mã 6 chữ số hoặc link mời cho bạn bè vào phòng</p>
+      <div class="lobby-code-box">
+        <span>${esc(partyState.code)}</span>
+        <button type="button" class="small-btn" onclick="copyTextQuick('${esc(partyState.code)}','Đã sao chép mã phòng 6 chữ số!')">Sao chép mã</button>
+      </div>
+      <div>
+        <button type="button" class="small-btn" onclick="copyTextQuick('${esc(shareUrl)}','Đã sao chép link mời!')">📋 Sao chép link mời</button>
+      </div>
+      <div class="meta" id="netStatus"></div>
+      <div class="lobby-players">${cards}</div>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px">
+        ${actionBtn}
+        <button type="button" class="btn btn-light" onclick="leavePartyRoom()">Rời phòng</button>
+      </div>
+    </div>
+  `;
+  updateNetStatus();
+}
+
+function copyTextQuick(text, okMsg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>alert(okMsg)).catch(()=>prompt('Sao chép:', text));
+  }else{
+    prompt('Sao chép:', text);
+  }
+}
+
+function hostStartPartyGame(){
+  if(!partyState || !partyState.isHost) return;
+  sendPartyMessage({type:'start_game', code:partyState.code});
+  beginPartyGame();
+}
+
+function beginPartyGame(){
+  if(!partyState) return;
+  picks = {};
+  partyState.status = 'playing';
+  current = partyState.quiz;
+  answers = Array(current.questions.length).fill(null);
+  questionIndex = 0;
+  secondsLeft = (Number(current.duration)||0)*60;
+  if(timerHandle) clearInterval(timerHandle);
+  if(questionTimerHandle) clearInterval(questionTimerHandle);
+  $('crumbName').textContent = `Phòng ${partyState.code} · ${current.title}`;
+  savePartySnapshot();
+  renderQuestion();
+  if(secondsLeft>0){
+    timerHandle=setInterval(()=>{secondsLeft--;const el=$('timerValue');if(el)el.textContent=formatTime(secondsLeft);if(secondsLeft<=0){clearInterval(timerHandle);finishQuiz(true)}},1000);
+  }
+}
+
+function syncPartyProgress(done=false){
+  if(!partyState || !current) return;
+  const score = totalPoints(questionIndex);
+  const progress = answers.filter(x=>x!==null).length;
+  partyState.players[partyState.myId] = {id:partyState.myId,name:partyState.myName,isHost:!!partyState.isHost,score,progress,done};
+  savePartySnapshot();
+  sendPartyMessage({type:'progress',code:partyState.code,playerId:partyState.myId,name:partyState.myName,score,progress,done});
+  renderPartyBoard();
+}
+
+function leavePartyRoom(){
+  partyState = null;
+  if(partyChannel){ try{partyChannel.close()}catch(e){} partyChannel = null; }
+  if(partySocket){ try{partySocket.close()}catch(e){} partySocket = null; }
+  showHome();
+}
+
+function startPassPlay(quizId, names){
+  const quiz = allQuizzes().find(q=>q.id===quizId);
+  if(!quiz) return;
+  partyState = null;
+  passMode = {
+    quiz,
+    players: names.map((name,i)=>({id:'p'+i,name,score:0,durationMs:0,answers:[]})),
+    idx: 0,
+    startedAt: Date.now()
+  };
+  beginPassTurn();
+}
+
+function beginPassTurn(){
+  const p = passMode.players[passMode.idx];
+  current = passMode.quiz;
+  answers = Array(current.questions.length).fill(null);
+  questionIndex = 0;
+  secondsLeft = (Number(current.duration)||0)*60;
+  passMode.startedAt = Date.now();
+  if(timerHandle) clearInterval(timerHandle);
+  if(questionTimerHandle) clearInterval(questionTimerHandle);
+  $('homeView').classList.add('hidden');
+  $('playView').classList.remove('hidden');
+  $('crumbName').textContent = `Lượt của ${p.name} · ${current.title}`;
+  renderQuestion();
+}
+
+function finishPassTurn(){
+  const p = passMode.players[passMode.idx];
+  p.answers = [...answers];
+  p.score = current.questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0);
+  p.durationMs = Date.now() - passMode.startedAt;
+ p.history = pointsHistory();
+ p.points = totalPoints();
+  if(passMode.idx < passMode.players.length - 1){
+    const nextPlayer = passMode.players[passMode.idx + 1];
+    alert(`Xong lượt của ${p.name} (${p.points} đ, đúng ${p.score}/${current.questions.length}). Chuyển máy cho ${nextPlayer.name}!`);
+    passMode.idx++;
+    beginPassTurn();
+  }else{
+    const ranked = [...passMode.players].sort((a,b)=>(b.points-a.points)||(a.durationMs-b.durationMs));
+    const rows = ranked.map((pl,i)=>`<div class="review-item"><strong>#${i+1} ${esc(pl.name)} — ${pl.points} đ · ${pl.score}/${current.questions.length} câu</strong><div class="meta">Thời gian: ${(pl.durationMs/1000).toFixed(1)}s</div></div>`).join('');
+    $('quizArea').innerHTML = `<div class="question-panel result"><div style="font-size:48px">🏆</div><div class="q-label">BẢNG XẾP HẠNG BẠN BÈ</div><h2>${esc(ranked[0].name)} dẫn đầu!</h2><div class="review-list">${rows}</div><button class="btn btn-primary" onclick="startPassPlay('${current.id}', passMode.players.map(x=>x.name))">Chơi lại nhóm này</button> <button class="btn btn-light" onclick="passMode=null;showHome()">Về trang chủ</button></div>`;
+  }
+}
+
+$('createPartyBtn').onclick = ()=>{
+  const name = ($('hostName').value||'Bạn').trim();
+  const quiz = allQuizzes().find(q=>q.id===$('hostQuizSelect').value);
+  if(!quiz) return;
+  const relayUrl = $('partyRelayUrl').value.trim();
+  if(relayUrl) localStorage.setItem('quizhub_party_relay', relayUrl);
+  const code = genRoomCode();
+  const myId = 'u_' + Math.random().toString(36).slice(2,8);
+  const state = {
+    code, relayUrl, quiz, myId, myName: name, isHost: true, status: 'waiting',
+    players: {[myId]:{id:myId,name,isHost:true,score:0,progress:0,done:false}}
+  };
+  partyState = state;
+  savePartySnapshot();
+  const link = buildPartyShareUrl(state);
+  $('partyCodeDisplay').textContent = code;
+  $('partyShareLink').value = link;
+  $('partyInviteBox').classList.remove('hidden');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).catch(()=>{});
+  }
+};
+
+$('copyPartyLinkBtn').onclick = ()=>{
+  const link = $('partyShareLink').value;
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(link).then(()=>alert('Đã sao chép link mời!'));
+  }else{
+    prompt('Sao chép link mời:', link);
+  }
+};
+
+$('launchPartyBtn').onclick = ()=>{
+  if(!partyState) return;
+  closeModalById('partyModal');
+  launchPartyRoom(partyState);
+};
+
+$('joinPartyBtn').onclick = async ()=>{
+  const name = ($('joinName').value||'Người chơi').trim();
+  const raw = $('joinCodeInput').value.trim();
+  if(!raw){alert('Nhập mã phòng hoặc link mời.');return}
+  let code = /^\d{6}$/.test(raw) ? raw : raw.toUpperCase();
+  let quiz = null;
+  const hashIdx = raw.indexOf('#party=');
+  if(hashIdx !== -1){
+    try{
+      const payload = decodePartyPayload(raw.slice(hashIdx+7));
+      code = payload.code || code;
+      quiz = payload.quiz;
+    }catch(e){}
+  }
+  const saved = JSON.parse(localStorage.getItem('quizhub_room_' + code) || 'null');
+  if(!quiz && saved && saved.quiz) quiz = saved.quiz;
+  if(!quiz && /^\d{6}$/.test(code)) quiz = await fetchRoomQuiz(code);
+  if(!quiz){alert('Không tìm thấy phòng. Chủ phòng cần đang ở trong phòng chờ, hoặc gửi link mời đầy đủ.');return}
+  const myId = 'u_' + Math.random().toString(36).slice(2,8);
+  const players = (saved && saved.players) ? {...saved.players} : {};
+  players[myId] = {id:myId,name,isHost:false,score:0,progress:0,done:false};
+  const state = {code, relayUrl: saved?.relayUrl || localStorage.getItem('quizhub_party_relay') || '', quiz, myId, myName: name, isHost: false, status: 'waiting', players};
+  closeModalById('partyModal');
+  launchPartyRoom(state);
+};
+
+$('startPassPlayBtn').onclick = ()=>{
+  const names = $('passPlayersInput').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(names.length < 2){alert('Nhập ít nhất 2 người chơi.');return}
+  closeModalById('partyModal');
+  startPassPlay($('passQuizSelect').value, names);
+};
+
+(function checkPartyHash(){
+  if(!location.hash.startsWith('#party=')) return;
+  try{
+    const payload = decodePartyPayload(location.hash.slice(7));
+    if(payload && payload.quiz && Array.isArray(payload.quiz.questions)){
+      $('joinCodeInput').value = location.href;
+      openPartyModal(payload.quiz.id);
+      switchPartyTab('join');
+    }
+  }catch(e){}
+})();
+
+</script>
+</body>
+</html>
